@@ -89,7 +89,9 @@ console.log("this is the hour in the interval ID" + hour)
         setCountdownFromSeconds(getLiveRemainingSeconds() + 30 * 60);
         warningAlarmPlayedInCycle = false;
         console.log(remainingSeconds);
-document.getElementById('lunchBox').style.display = "none";
+        const lunchBtn = document.getElementById('lunchBox');
+        lunchBtn.textContent = "en Almuerzo 🍽";
+        lunchBtn.disabled = true;
       }
 
       const countdownEl = document.getElementById("countdown");
@@ -404,6 +406,8 @@ if (!anyChecked) {
         };
 
         signalList.forEach((sigObj) => {
+          if (sigObj.spacer || !sigObj.name) return;
+
           const mainId = sigObj.name.replace(/\s/g, "_");
           entry[sigObj.name] = document.getElementById(mainId).checked;
 
@@ -464,6 +468,8 @@ if (!anyChecked) {
 
       function clearAllChecks() {
         signalList.forEach((sigObj) => {
+          if (sigObj.spacer) return;
+
           const mainId = sigObj.name.replace(/\s/g, "_");
           document.getElementById(mainId).checked = false;
 
@@ -498,6 +504,11 @@ if (!anyChecked) {
         { name: "TX PRIMARY STREA" },
         { name: "TX BACK-UP STREA" },
         { name: "TX WEB APPS" },
+        { spacer: true },
+        { name: "ROKU" },
+        { name: "FIRE TV" },
+        { name: "APPLE TV" },
+        { name: "WEB PAGE" },
       ];
 
       function renderSignals() {
@@ -505,6 +516,11 @@ if (!anyChecked) {
         container.innerHTML = "";
 
         signalList.forEach((sigObj) => {
+          if (sigObj.spacer) {
+            container.innerHTML += `<div class="signal-item signal-item-spacer"></div>`;
+            return;
+          }
+
           const mainId = sigObj.name.replace(/\s/g, "_");
 
           let html = `
@@ -539,6 +555,8 @@ ${sub}
 
       function checkAllSignals() {
         signalList.forEach((sigObj) => {
+          if (sigObj.spacer) return;
+
           const mainId = sigObj.name.replace(/\s/g, "_");
           document.getElementById(mainId).checked = true;
 

@@ -16,17 +16,38 @@ body {
   }
 }
 
+      .cards-container {
+        display: flex;
+        gap: 20px;
+        max-width: 1400px;
+        margin: auto;
+        flex-wrap: wrap;
+      }
 
       .card {
         background: #222;
         padding: 20px;
         border-radius: 10px;
-        max-width: 900px;
-        margin: auto;
         box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        flex: 1.5;
+        min-width: 400px;
       }
 
+      .card-secondary {
+        flex: 1;
+        min-width: 300px;
+      }
 
+      @media (max-width: 1680px) {
+        .cards-container {
+          flex-direction: column;
+        }
+
+        .card,
+        .card-secondary {
+          min-width: auto;
+        }
+      }
 
       button {
         padding: 10px 20px;
@@ -53,6 +74,11 @@ body {
       .exportdocument {
         background: #333333;
         color: white;
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
       }
 
       textarea {
@@ -104,6 +130,14 @@ body {
 
       .signal-item:hover {
         background: #444;
+      }
+
+      .signal-item-spacer,
+      .signal-item-spacer:hover,
+      .signal-item-spacer:has(input:checked) {
+        background: transparent;
+        border: 2px dashed #555;
+        min-height: 52px;
       }
 
       .signal-item input {
