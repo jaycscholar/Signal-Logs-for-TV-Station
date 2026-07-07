@@ -1,9 +1,10 @@
-
 document.getElementById("testingElements").style.display = "none";
   
 
 
 let testing = false;
+
+const buildDateTime = "2026-06-15 1:00AM";
 
 function showTestElements () {
   document.getElementById("testingElements").style.display = "";
@@ -13,6 +14,16 @@ function showTestElements () {
 
 if (testing) {
   showTestElements ();
+  renderBuildDateTime();
+}
+
+function renderBuildDateTime() {
+  if (!testing) return;
+
+  const versionInfoEl = document.getElementById("versionInfo");
+  if (!versionInfoEl) return;
+
+  versionInfoEl.textContent = `Build Date/Time: ${buildDateTime}`;
 }
       
       // =====================
@@ -20,7 +31,7 @@ if (testing) {
       // =====================
       const checkIntervalMinutes = 30; //interval check in minutes - Should be 30
 let tallyRecord = 0;
-let alarm = false;
+let warningAlarmPlayedInCycle = false;
 
 
 tallyRecord = Number(localStorage.getItem("storedTallyRecord"));
@@ -52,24 +63,141 @@ console.log("this is the hour in the interval ID" + hour)
       // COUNTDOWN
       // =====================
       let remainingSeconds = 0;
+      let countdownTargetEpochMs = 0;
       let signalCheckMissed = false;
       let checkedForInterval = false; //maybe set it to true
 
+      function setCountdownFromSeconds(totalSeconds) {
+        remainingSeconds = Math.max(0, Math.floor(totalSeconds));
+        countdownTargetEpochMs = Date.now() + remainingSeconds * 1000;
+      }
+
+      function getLiveRemainingSeconds() {
+        if (!countdownTargetEpochMs) return remainingSeconds;
+        return Math.max(0, Math.ceil((countdownTargetEpochMs - Date.now()) / 1000));
+      }
+
       function updateTestTime() {
         console.log(remainingSeconds);
-        remainingSeconds = document.getElementById("testtime").value * 60;
+        setCountdownFromSeconds(document.getElementById("testtime").value * 60);
+        warningAlarmPlayedInCycle = false;
         console.log(remainingSeconds);
       }
 
       function lunchTime() {
         console.log(remainingSeconds);
-        remainingSeconds = remainingSeconds + 30*60;
+        setCountdownFromSeconds(getLiveRemainingSeconds() + 30 * 60);
+        warningAlarmPlayedInCycle = false;
         console.log(remainingSeconds);
 document.getElementById('lunchBox').style.display = "none";
       }
 
       const countdownEl = document.getElementById("countdown");
       const warningBoxEl = document.getElementById("warningBox");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const warningAudio = new Audio("assets/simple-ringtone.mp3");
+      const timeoutAudio = new Audio("assets/short-buzzer2.mp3");
+
+      [warningAudio, timeoutAudio].forEach((audio) => {
+        audio.preload = "auto";
+        audio.playsInline = true;
+        audio.setAttribute("playsinline", "");
+        audio.setAttribute("webkit-playsinline", "");
+      });
+
+      let audioUnlocked = false;
+      let soundEnabled = localStorage.getItem("soundEnabled");
+
+      function isIOSOrAndroidDevice() {
+        const userAgent = navigator.userAgent || navigator.vendor || "";
+        const isAndroid = /android/i.test(userAgent);
+        const isIOS = /iphone|ipad|ipod/i.test(userAgent);
+        const isIPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+
+        return isAndroid || isIOS || isIPadOS;
+      }
+
+      if (soundEnabled === null) {
+        soundEnabled = !isIOSOrAndroidDevice();
+        localStorage.setItem("soundEnabled", String(soundEnabled));
+      } else {
+        soundEnabled = soundEnabled === "true";
+      }
+
+      function renderSoundToggle() {
+        if (!soundToggleBtn) return;
+
+        soundToggleBtn.textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+        soundToggleBtn.classList.remove("good", "bad");
+        soundToggleBtn.classList.add(soundEnabled ? "good" : "bad");
+      }
+
+      function setSoundEnabled(enabled) {
+        soundEnabled = enabled;
+        localStorage.setItem("soundEnabled", String(soundEnabled));
+        renderSoundToggle();
+
+        if (!soundEnabled) {
+          [warningAudio, timeoutAudio].forEach((audio) => {
+            audio.pause();
+            audio.currentTime = 0;
+          });
+          status("Sound alarms muted.");
+          return;
+        }
+
+        status("Sound alarms enabled.");
+        unlockAudio();
+      }
+
+      function toggleSoundEnabled() {
+        setSoundEnabled(!soundEnabled);
+      }
+
+      async function unlockAudio() {
+        if (audioUnlocked) return;
+
+        try {
+          for (const audio of [warningAudio, timeoutAudio]) {
+            audio.muted = true;
+            await audio.play();
+            audio.pause();
+            audio.currentTime = 0;
+            audio.muted = false;
+          }
+
+          audioUnlocked = true;
+          console.log("Audio unlocked for iOS.");
+        } catch (error) {
+          console.log("Audio unlock blocked until user interaction.", error);
+        }
+      }
+
+      function playAlarm(audio) {
+        if (!soundEnabled) {
+          status("Alarm suppressed: Sound is OFF.");
+          return;
+        }
+
+        audio.currentTime = 0;
+        const playPromise = audio.play();
+
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch((error) => {
+            console.log("Alarm playback blocked:", error);
+          });
+        }
+      }
+
+      ["touchstart", "pointerdown", "click", "keydown"].forEach((eventName) => {
+        document.addEventListener(eventName, unlockAudio, { once: true, passive: true });
+      });
+
+      if (soundToggleBtn) {
+        soundToggleBtn.addEventListener("click", toggleSoundEnabled);
+      }
+
+      renderSoundToggle();
 
       function initializeCountdown() {
         const now = new Date();
@@ -87,17 +215,37 @@ document.getElementById('lunchBox').style.display = "none";
 
         if (minutesUntil < 0) minutesUntil += 60;
 
-        remainingSeconds = minutesUntil * 60 + secondsUntil;
+        setCountdownFromSeconds(minutesUntil * 60 + secondsUntil);
+        warningAlarmPlayedInCycle = false;
 
         console.log(remainingSeconds);
       }
 
+      function restoreIntervalStateOnLoad() {
+        const currentIntervalId = getIntervalId();
+
+        if (lastCheckedIntervalId === currentIntervalId) {
+          checkedForInterval = true;
+          signalCheckMissed = false;
+          countdownEl.style.display = "none";
+          warningBoxEl.style.display = "none";
+          warningBoxEl.classList.remove("show");
+          warningBoxEl.classList.remove("yellow");
+          console.log("Restored checked interval from localStorage.");
+          return;
+        }
+
+        checkedForInterval = false;
+      }
+
       function updateCountdown() {
+
+        remainingSeconds = getLiveRemainingSeconds();
 
         const minutes = Math.floor(remainingSeconds / 60);
         const seconds = remainingSeconds % 60;
 
-        countdownEl.textContent = `Check due at ${minutes}:${seconds
+        countdownEl.textContent = `Revisar en ${minutes}:${seconds
           .toString()
           .padStart(2, "0")}`;
 
@@ -112,11 +260,9 @@ if (minutes === 24) {
          if (!checkedForInterval) {
           
          
-            //alarm = false;
           }  
 
 //everything gets reset at min 25
-alarm = false;
 countdownEl.style.display = ""; 
 checkedForInterval = false;
 signalCheckMissed = false;
@@ -125,19 +271,27 @@ signalCheckMissed = false;
 }
 
         if (remainingSeconds <= 300 && remainingSeconds > 1 && !checkedForInterval ) {
-          warningBoxEl.textContent = "⚠ SIGNAL CHECK NOW ⚠";
+          warningBoxEl.textContent = soundEnabled
+            ? "⚠ SIGNAL CHECK NOW ⚠"
+            : "⚠ SIGNAL CHECK NOW (SOUND OFF) ⚠";
           warningBoxEl.classList.add("yellow");
-          
-            warningBoxEl.style.display = "" ;
-            
+          warningBoxEl.style.display = "" ;
+
+          if (!warningAlarmPlayedInCycle){ 
+            playAlarm(warningAudio);
+            warningAlarmPlayedInCycle = true;
+          }
         }
 
         //timer ends
         if (remainingSeconds <= 0) {
           const currentIntervalId = getIntervalId();
 
+
+
           if (!checkedForInterval) {
             signalCheckMissed = true;
+
           }
 
           countdownEl.style.display = "";
@@ -145,7 +299,10 @@ signalCheckMissed = false;
           //if signal was missed
 
           if (signalCheckMissed) {
-            warningBoxEl.textContent = "⚠ SIGNAL CHECK OVERDUE ⚠";
+            warningBoxEl.textContent = soundEnabled
+              ? "⚠ SIGNAL CHECK OVERDUE ⚠"
+              : "⚠ SIGNAL CHECK OVERDUE (SOUND OFF) ⚠";
+            playAlarm(timeoutAudio);
             
             warningBoxEl.style.display = "" ;
             
@@ -156,12 +313,6 @@ signalCheckMissed = false;
             tallyRecord = 0;
         updateRecord();
      // optional beep
-     if (!alarm){ 
-      new Audio(
-         "https://actions.google.com/sounds/v1/alarms/beep_short.ogg"
-        ).play();
-        alarm = true;
-}
 
  
 
@@ -184,8 +335,6 @@ document.getElementById('lunchBox').style.display = "";
         // console.log("4remainig seconds", remainingSeconds);
         //  console.log("4TcheckedForInterval ", checkedForInterval);
         //  console.log("4TsignalCheckMissed", signalCheckMissed);
-
-        remainingSeconds--;
       }
 
       // =====================
@@ -193,7 +342,7 @@ document.getElementById('lunchBox').style.display = "";
       // =====================
       function updateClock() {
         document.getElementById("timeDisplay").innerText =
-          "Current Time: " + new Date().toLocaleString();
+          "Tiempo actual: " + new Date().toLocaleString();
       }
       setInterval(updateClock, 1000);
       updateClock();
@@ -210,20 +359,39 @@ document.getElementById('lunchBox').style.display = "";
       // Logging
       // =========================
 
+      function showVerificationModal() {
+        const modal = document.getElementById("verificationModal");
+        if (modal) {
+          modal.style.display = "flex";
+        }
+      }
+
+      function closeVerificationModal() {
+        const modal = document.getElementById("verificationModal");
+        if (modal) {
+          modal.style.display = "none";
+        }
+      }
+
+      function confirmSubmit() {
+        closeVerificationModal();
+        submitChecks();
+      }
+
       function submitChecks() {
         const operator = document.getElementById("operator").value;
 
         if (!operator) {
-          alert("Please select operator.");
+          alert("Por favor, seleccione un operador.");
           return;
         }
 
     const anyChecked = document.querySelectorAll('#signals input:checked').length > 0;
 
-    console.log("anyChecked". anyChecked)
+    console.log("anyChecked", anyChecked);
 
 if (!anyChecked) {
-  alert("Please check at least one signal.");
+  alert("Por favor, marque al menos una señal.");
   return;
 }
 
@@ -291,6 +459,7 @@ if (!anyChecked) {
         console.log("currentIntervalId = ", currentIntervalId);
 
         signalCheckMissed = false;
+        warningAlarmPlayedInCycle = false;
       }
 
       function clearAllChecks() {
@@ -411,7 +580,7 @@ ${sub}
           date: now.toLocaleDateString(),
           time: now.toLocaleTimeString(),
           operator: operator,
-          notes: "Error note: " + userNotes,
+          notes: "Error: " + userNotes,
         };
 
         logs.push(entry);
@@ -473,7 +642,7 @@ lastCheckB.textContent = " --- Last Check at " +  lastCheck.toLocaleString([], {
                 
 
                 document.getElementById("tallyBox").innerText =
-    `Monitoring Streak: ${tallyRecord} consecutive logs.`;
+    `Monitoreo de Señales: ${tallyRecord} registros.`;
 
     //document.getElementById("integrityLabel").innerText =   `Signal Integrity: ${tallyRecord}`;
 
@@ -490,5 +659,13 @@ lastCheckB.textContent = " --- Last Check at " +  lastCheck.toLocaleString([], {
       // =====================
       // ACTIONS
       // =====================
+      restoreIntervalStateOnLoad();
       initializeCountdown();
+      updateCountdown();
       setInterval(updateCountdown, 1000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          updateCountdown();
+        }
+      });

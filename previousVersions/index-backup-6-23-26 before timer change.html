@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📺 Signal Check</title>
+    
+
+<link rel="stylesheet" href="style.css">
+    <style>
+      
+    </style>
+  </head>
+
+  <body>
+    <div class="card"> 
+      <div style="text-align: right;"><span id="timeDisplay"></span>
+         </div>
+      
+      <h1>📺 Check Distribution Signals</h1>
+Are the signals okay? <span id="lastCheckBox"></span>
+<div class="integrity-container">
+  <div id="integrityFill" class="integrity-fill"></div>
+</div>   </p><p>  
+        <span id="tallyBox"> No record </span></p> 
+      <div class="reminder-box">
+        <span id="countdown">Next check in ..:..</span>
+                 
+        
+        <span id="warningBox" class="warning-box">⚠ SIGNAL CHECK NOW ⚠</span>  
+          
+
+      </div>
+
+      <p style="text-align: left">
+        <button class="all-btn" onclick="checkAllSignals()">
+          ✅ Check All Signals
+        </button> 
+<button id="lunchBox"  onclick="lunchTime()">Lunch Time </button>
+
+        <button id="soundToggleBtn" type="button" class="good">
+          🔊 Sound: ON
+        </button>
+        
+      </p>
+
+      <div id="signals" class="signal-grid"></div>
+
+      <textarea
+        id="notes"
+        placeholder="Notes (ex: cosas raras)"
+      >
+</textarea>
+      <div class="inline-controls">
+        <label for="operator">Operator:</label>
+        <select id="operator">
+          <option>Test</option>
+          <option>Ricardo A</option>
+          <option>Miguel</option>
+          <option>Benjamin</option>
+          <option>Jose Leo</option>
+          <option>Kevin U</option>
+          <option>David</option>
+          <option>Jay R</option>
+          <option>Other</option>
+        </select>
+        <button class="export" onclick="showVerificationModal()">Submit Logs</button>
+        <button
+          class="exportdocument"
+          onclick="window.open('https://docs.google.com/spreadsheets/d/1f84Gosr3AqZj2jr9wFL2RNvCu-utzYybUUUbXWuu6kY/edit?usp=sharing', '_blank', 'noopener,noreferrer');"
+        >
+          Signal Log Document
+        </button>
+        <button class="exportdocument" onclick="submitError()">
+          Report Error
+        </button>
+
+
+      
+        <span id="testingElements">
+        <button class="testingButton" onclick="updateTestTime()">
+          Test Time left
+        </button>
+        <textarea id="testtime" placeholder="3">.03</textarea>
+        <span id="versionInfo">Build Date/Time: not set</span>
+      </span>
+        
+      </div>
+
+      <hr />
+
+      <div id="statusMsg"></div>
+    </div>
+
+    <div id="verificationModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <p>¿Listo para enviar?</p>
+        <div class="modal-buttons">
+          <button class="modal-yes good" onclick="confirmSubmit()">Si, Confirmo que revisé la pantalla</button>
+          <button class="modal-no bad" onclick="closeVerificationModal()">No, revisare de nuevo</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="javascript.js">
+    </script>
+    
+  </body>
+</html>

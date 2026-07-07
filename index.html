@@ -17,26 +17,30 @@
       <div style="text-align: right;"><span id="timeDisplay"></span>
          </div>
       
-      <h1>📺 Check Distribution Signals</h1>
-Are the signals okay? <span id="lastCheckBox"></span>
+      <h1>📺 Revisar Señales de Distribucion</h1>
+¿Las señales están bien? <span id="lastCheckBox"></span>
 <div class="integrity-container">
   <div id="integrityFill" class="integrity-fill"></div>
 </div>   </p><p>  
-        <span id="tallyBox"> No record </span></p> 
+        <span id="tallyBox"> No hay registro </span></p> 
       <div class="reminder-box">
-        <span id="countdown">Next check in ..:..</span>
+        <span id="countdown">Próxima revisión en ..:..</span>
                  
         
-        <span id="warningBox" class="warning-box">⚠ SIGNAL CHECK NOW ⚠</span>  
+        <span id="warningBox" class="warning-box">⚠ REVISAR SEÑAL AHORA ⚠</span>  
           
 
       </div>
 
       <p style="text-align: left">
         <button class="all-btn" onclick="checkAllSignals()">
-          ✅ Check All Signals
+          ✅ Revisar Todas las Señales
         </button> 
-<button id="lunchBox"  onclick="lunchTime()">Lunch Time </button>
+<button id="lunchBox"  onclick="lunchTime()">Hora de Almuerzo </button>
+
+        <button id="soundToggleBtn" type="button" class="good">
+          🔊 Sonido: ON
+        </button>
         
       </p>
 
@@ -44,11 +48,11 @@ Are the signals okay? <span id="lastCheckBox"></span>
 
       <textarea
         id="notes"
-        placeholder="Notes (ex: cosas raras)"
+        placeholder="Notas (ex: cosas raras)"
       >
 </textarea>
       <div class="inline-controls">
-        <label for="operator">Operator:</label>
+        <label for="operator">Operador:</label>
         <select id="operator">
           <option>Test</option>
           <option>Ricardo A</option>
@@ -58,18 +62,19 @@ Are the signals okay? <span id="lastCheckBox"></span>
           <option>Kevin U</option>
           <option>David</option>
           <option>Jay R</option>
-          <option>Other</option>
+          <option>Otro</option>
         </select>
-        <button class="export" onclick="submitChecks()">Submit Logs</button>
+        <button class="export" onclick="showVerificationModal()">Enviar Registros</button>
         <button
           class="exportdocument"
           onclick="window.open('https://docs.google.com/spreadsheets/d/1f84Gosr3AqZj2jr9wFL2RNvCu-utzYybUUUbXWuu6kY/edit?usp=sharing', '_blank', 'noopener,noreferrer');"
         >
-          Signal Log Document
+          Documento de Registro de Señales
         </button>
         <button class="exportdocument" onclick="submitError()">
           Report Error
         </button>
+
 
       
         <span id="testingElements">
@@ -77,6 +82,7 @@ Are the signals okay? <span id="lastCheckBox"></span>
           Test Time left
         </button>
         <textarea id="testtime" placeholder="3">.03</textarea>
+        <span id="versionInfo">Build Date/Time: not set</span>
       </span>
         
       </div>
@@ -84,6 +90,16 @@ Are the signals okay? <span id="lastCheckBox"></span>
       <hr />
 
       <div id="statusMsg"></div>
+    </div>
+
+    <div id="verificationModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <p>¿Listo para enviar?</p>
+        <div class="modal-buttons">
+          <button class="modal-yes good" onclick="confirmSubmit()">Si, Confirmo que revisé la pantalla</button>
+          <button class="modal-no bad" onclick="closeVerificationModal()">No, revisare de nuevo</button>
+        </div>
+      </div>
     </div>
 
     <script src="javascript.js">
