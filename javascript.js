@@ -643,7 +643,7 @@ ${sub}
 
           lastCheck = sentAt;
                const lastCheckB = document.getElementById("lastCheckBox");
-lastCheckB.textContent = " --- Last Check at " +  lastCheck.toLocaleString([], {hour:'numeric', minute: 'numeric', second: '2-digit' });
+lastCheckB.textContent = " --- Ultimo Reviso a  " +  lastCheck.toLocaleString([], {hour:'numeric', minute: 'numeric', second: '2-digit' });
 //lastCheckB.textContent = ""
           
         } catch (e) {
@@ -660,7 +660,7 @@ lastCheckB.textContent = " --- Last Check at " +  lastCheck.toLocaleString([], {
                 
 
                 document.getElementById("tallyBox").innerText =
-    `Monitoreo de Señales: ${tallyRecord} registros.`;
+    `Período de señal continua: ${tallyRecord} registros.`;
 
     //document.getElementById("integrityLabel").innerText =   `Signal Integrity: ${tallyRecord}`;
 
@@ -687,3 +687,227 @@ lastCheckB.textContent = " --- Last Check at " +  lastCheck.toLocaleString([], {
           updateCountdown();
         }
       });
+
+      // =====================
+      // NOTES PANEL
+      // =====================
+      const notesApiEndpoint = "https://script.google.com/macros/s/AKfycbwVYNtMK7c31E7_nQkFD9nu7JaUHp2MBLA4MbvMot-FR5GmIyNXDKTCLKYcXAeOZFJjrw/exec";
+      let notesCurrentDate = new Date();
+      let notesData = {}; // This will be populated from the API
+
+      async function fetchNotes() {
+        const notesLoadingText = document.getElementById("notesLoadingText");
+        if (notesLoadingText) notesLoadingText.style.display = "block";
+        try {
+          const response = await fetch(notesApiEndpoint);
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          notesData = await response.json();
+          console.log("Fetched Notes Data:", notesData);
+          renderNotesPanel(); // Re-render with fetched data
+        } catch (error) {
+          console.error("Could not fetch notes:", error);
+          const notesListContainer = document.getElementById("notesTableBody");
+          notesListContainer.innerHTML = `<div class="note-entry" style="color: #ffb3b3;">Failed to load notes. Check console for details.</div>`;
+        } finally {
+          if (notesLoadingText) notesLoadingText.style.display = "none";
+        }
+      }
+
+      function formatDateMMDDYY(date) {
+        const y = date.getFullYear().toString().slice(2);
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${m}-${d}-${y}`;
+      }
+
+      function getDayOfWeekES(date) {
+        const days = ["DOMINGO", "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO"];
+        return days[date.getDay()];
+      }
+
+      function renderNotesPanel() {
+        const dateStr = formatDateMMDDYY(notesCurrentDate);
+        const dayOfWeek = getDayOfWeekES(notesCurrentDate);
+        
+        // Display date and day
+        document.getElementById("currentDayDisplay").textContent = `${dateStr} - ${dayOfWeek}`;
+        
+        // Display day header
+        document.getElementById("dayHeaderText").textContent = `${dateStr} - ${dayOfWeek}`;
+        
+        // Get entries for this day from the fetched data
+        const dayData = notesData[dateStr];
+        const notesListContainer = document.getElementById("notesTableBody");
+        notesListContainer.innerHTML = "";
+
+        if (!dayData || !dayData.entries || dayData.entries.length === 0) {
+          notesListContainer.innerHTML = `<div class="note-entry" style="text-align: center;">No entries for this day.</div>`;
+          // Still show an empty row to add a new one if needed
+          addNewNoteEntry(true); // Pass a flag to prevent it from being added to data yet
+          return;
+        }
+        
+        dayData.entries.forEach((entry, idx) => {
+          const entryCard = document.createElement("div");
+          entryCard.className = "note-entry";
+          entryCard.dataset.entryId = idx; // Keep track of the entry index
+
+          entryCard.innerHTML = `
+            <div class="note-entry-view">
+              <div class="note-top-row">
+                <div class="note-field-inline">
+                  <label>Hora</label>
+                  <div class="value">${entry.time || 'N/A'}</div>
+                </div>
+                <div class="note-field-inline">
+                  <label>Programa</label>
+                  <div class="value">${entry.program || 'N/A'}</div>
+                </div>
+                <div class="note-field-inline">
+                  <label>Autorizado</label>
+                  <div class="value">${entry.authorizedBy || 'N/A'}</div>
+                </div>
+                <div class="note-field-inline">
+                  <label>Quien Recibio</label>
+                  <div class="value">${entry.receivedBy || 'N/A'}</div>
+                </div>
+                <button class="note-edit-btn">Edit</button>
+              </div>
+              <div class="note-notas-row">
+                <label>Notas</label>
+                <div class="value">${entry.note || 'N/A'}</div>
+              </div>
+            </div>
+            <div class="note-entry-edit" style="display: none;">
+              <div class="note-row">
+                <div class="note-field">
+                  <label>Hora</label>
+                  <input type="text" class="hora-input" value="${entry.time || ''}" placeholder="HH:MM AM/PM">
+                </div>
+                <div class="note-field">
+                  <label>Programa</label>
+                  <input type="text" class="programa-input" value="${entry.program || ''}" placeholder="Programa">
+                </div>
+              </div>
+              <div class="note-field full-width">
+                <label>Notas</label>
+                <textarea class="nota-input">${entry.note || ''}</textarea>
+              </div>
+              <div class="note-row">
+                <div class="note-field">
+                  <label>Autorizado por</label>
+                  <input type="text" class="aprobado-input" value="${entry.authorizedBy || ''}" placeholder="Autorizado por">
+                </div>
+                <div class="note-field">
+                  <label>Quien Recibio</label>
+                  <input type="text" class="operador-input" value="${entry.receivedBy || ''}" placeholder="Quien Recibio">
+                </div>
+              </div>
+              <div class="note-actions">
+                <button class="note-save-btn">Save</button>
+                <button class="note-cancel-btn">Cancel</button>
+              </div>
+            </div>
+          `;
+          notesListContainer.appendChild(entryCard);
+        });
+      }
+
+      function goToPreviousDay() {
+        notesCurrentDate.setDate(notesCurrentDate.getDate() - 1);
+        renderNotesPanel();
+      }
+
+      function goToNextDay() {
+        notesCurrentDate.setDate(notesCurrentDate.getDate() + 1);
+        renderNotesPanel();
+      }
+
+      function addNewNoteEntry(isPlaceholder = false) {
+        const notesListContainer = document.getElementById("notesTableBody");
+        
+        if (!isPlaceholder) {
+            const dateStr = formatDateMMDDYY(notesCurrentDate);
+            if (!notesData[dateStr]) {
+              notesData[dateStr] = { dayOfWeek: getDayOfWeekES(notesCurrentDate), entries: [] };
+            }
+            notesData[dateStr].entries.push({ time: "", program: "", note: "", authorizedBy: "", receivedBy: "" });
+            renderNotesPanel();
+        } else {
+            const entryCard = document.createElement("div");
+            entryCard.className = "note-entry";
+            entryCard.innerHTML = `
+              <div class="note-entry-field">
+                <label>Hora</label>
+                <input type="text" class="hora-input" value="" placeholder="HH:MM AM/PM">
+              </div>
+              <div class="note-entry-field">
+                <label>Programa</label>
+                <input type="text" class="programa-input" value="" placeholder="Programa">
+              </div>
+              <div class="note-entry-field nota-field">
+                <label>Notas</label>
+                <textarea class="nota-input"></textarea>
+              </div>
+              <div class="note-entry-field">
+                <label>Autorizado por</label>
+                <input type="text" class="aprobado-input" value="" placeholder="Autorizado por">
+              </div>
+              <div class="note-entry-field">
+                <label>Quien Recibio el Programa</label>
+                <input type="text" class="operador-input" value="" placeholder="Quien Recibio">
+              </div>
+            `;
+            if(notesListContainer.querySelector('.note-entry')?.textContent === "No entries for this day."){
+                notesListContainer.innerHTML = "";
+            }
+            notesListContainer.appendChild(entryCard);
+        }
+      }
+
+      // Event listeners
+      document.getElementById("prevDayBtn").addEventListener("click", goToPreviousDay);
+      document.getElementById("nextDayBtn").addEventListener("click", goToNextDay);
+      document.getElementById("addNoteBtn").addEventListener("click", () => addNewNoteEntry(false));
+
+      document.getElementById("notesTableBody").addEventListener("click", function(e) {
+        const target = e.target;
+        const entryCard = target.closest(".note-entry");
+        if (!entryCard) return;
+
+        const viewMode = entryCard.querySelector(".note-entry-view");
+        const editMode = entryCard.querySelector(".note-entry-edit");
+
+        if (target.classList.contains("note-edit-btn")) {
+          viewMode.style.display = "none";
+          editMode.style.display = "flex";
+        }
+
+        if (target.classList.contains("note-cancel-btn")) {
+          viewMode.style.display = "flex";
+          editMode.style.display = "none";
+        }
+
+        if (target.classList.contains("note-save-btn")) {
+          console.log("Saving data for entry...");
+          viewMode.style.display = "flex";
+          editMode.style.display = "none";
+        }
+      });
+
+      // Initialize Daily Notes lazily (collapsed by default)
+      const dailyNotesSection = document.getElementById("dailyNotesSection");
+      let notesLoadedOnce = false;
+
+      if (dailyNotesSection) {
+        dailyNotesSection.addEventListener("toggle", () => {
+          if (dailyNotesSection.open && !notesLoadedOnce) {
+            const notesLoadingText = document.getElementById("notesLoadingText");
+            if (notesLoadingText) notesLoadingText.style.display = "block";
+            fetchNotes();
+            notesLoadedOnce = true;
+          }
+        });
+      }

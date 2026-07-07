@@ -19,11 +19,11 @@
          </div>
       
       <h1>📺 Revisar Señales de Distribucion</h1>
-¿Las señales están bien? <span id="lastCheckBox"></span>
+
 <div class="integrity-container">
   <div id="integrityFill" class="integrity-fill"></div>
 </div>   </p><p>  
-        <span id="tallyBox"> No hay registro </span></p> 
+        <span id="tallyBox"> No hay registro </span> <span id="lastCheckBox"></span></p> 
       <div class="reminder-box">
         <span id="countdown">Próxima revisión en ..:..</span>
                  
@@ -93,10 +93,32 @@
       <div id="statusMsg"></div>
     </div>
 
-    <!-- <div class="card card-secondary">
-      <h2>Secondary Panel</h2>
-      <div id="secondaryContent"></div>
-    </div> -->
+    <div class="card card-secondary">
+      <details id="dailyNotesSection">
+        <summary class="daily-notes-toggle">Daily Notes</summary>
+        <div id="notesLoadingText" class="notes-loading-text" style="display: none;">Loading...</div>
+      <div id="notesPanel">
+        <!-- Day Navigation -->
+        <div class="notes-nav">
+          <button class="nav-btn" id="prevDayBtn">← Anterior</button>
+          <span id="currentDayDisplay"></span>
+          <button class="nav-btn" id="nextDayBtn">Siguiente →</button>
+        </div>
+
+        <!-- Notes Table -->
+        <div class="notes-day-header">
+          <span id="dayHeaderText"></span>
+        </div>
+
+        <div id="notesTableBody" class="notes-list">
+          <!-- Entries will be inserted here -->
+        </div>
+
+        <!-- Add New Entry Button -->
+        <button class="add-note-btn" id="addNoteBtn">+ Agregar Entrada</button>
+      </div>
+      </details>
+    </div>
     </div>
 
     <div id="verificationModal" class="modal" style="display: none;">

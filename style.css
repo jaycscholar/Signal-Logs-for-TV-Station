@@ -3,7 +3,7 @@ body {
         background: #111;
         color: #eee;
         text-align: center;
-        padding: 30px;
+        padding: 15px;
       }
 
 @media (max-width: 600px) {
@@ -84,7 +84,7 @@ body {
       textarea {
         width: 90%;
         height: 60px;
-        margin-top: 10px;
+        margin-top: 5px;
       }
 
       .redNotesBox {
@@ -92,7 +92,7 @@ body {
       }
 
       #statusMsg {
-        margin-top: 15px;
+        margin-top: 8px;
         font-style: italic;
         color: #aaa;
       }
@@ -224,7 +224,7 @@ body {
         align-items: center;
         justify-content: flex-start;
         gap: 12px;
-        margin-top: 10px;
+        margin-top: 5px;
         flex-wrap: nowrap;
       }
 /*
@@ -344,4 +344,367 @@ h1 {
 
 .modal-no:hover {
   background: #ff3b30;
+}
+/* ===================== */
+/* Notes Panel Styling   */
+/* ===================== */
+#notesPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#dailyNotesSection {
+  text-align: left;
+}
+
+.daily-notes-toggle {
+  font-size: 1.5em;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 10px;
+  list-style: none;
+}
+
+.daily-notes-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.daily-notes-toggle::before {
+  content: "▸ ";
+}
+
+#dailyNotesSection[open] .daily-notes-toggle::before {
+  content: "▾ ";
+}
+
+#dailyNotesSection:not([open]) #notesPanel {
+  display: none;
+}
+
+.notes-loading-text {
+  color: #aaa;
+  font-style: italic;
+  margin: 6px 0 10px;
+}
+
+.notes-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.nav-btn {
+  background: #17a2b8;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.nav-btn:hover {
+  background: #138496;
+}
+
+#currentDayDisplay {
+  font-weight: bold;
+  font-size: 16px;
+  text-align: center;
+  flex: 1;
+}
+
+.notes-day-header {
+  background: #FFD700;
+  color: #000;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 16px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.note-entry {
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* View Mode - Two lines: top row for fields, bottom row for notes */
+.note-entry-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.note-entry-edit {
+  display: none; /* Initially hidden */
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Top row with fields */
+.note-top-row {
+  display: grid;
+  grid-template-columns: 70px 120px 90px 90px auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.note-field-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.note-field-inline label {
+  font-size: 10px;
+  font-weight: bold;
+  color: #999;
+  text-transform: uppercase;
+}
+
+.note-field-inline .value {
+  background: #2c2c2c;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Full-width notas row */
+.note-notas-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.note-notas-row label {
+  font-size: 10px;
+  font-weight: bold;
+  color: #999;
+  text-transform: uppercase;
+}
+
+.note-notas-row .value {
+  background: #2c2c2c;
+  padding: 8px;
+  border-radius: 4px;
+  min-height: 30px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 12px;
+}
+
+
+/* Edit Mode Styles */
+.note-entry-edit input,
+.note-entry-edit textarea {
+  width: 100%;
+  background: #222;
+  color: #eee;
+  border: 1px solid #666;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.note-entry-edit textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.note-entry-edit input:focus,
+.note-entry-edit textarea:focus {
+  outline: none;
+  border-color: #17a2b8;
+  background: #2c2c2c;
+}
+
+/* Edit mode row layout - kept for editing form */
+.note-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.note-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.note-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.note-field label {
+  font-size: 11px;
+  font-weight: bold;
+  color: #aaa;
+  text-transform: uppercase;
+}
+
+/* Edit mode inputs */
+.note-entry-edit input,
+.note-entry-edit textarea {
+  width: 100%;
+  background: #222;
+  color: #eee;
+  border: 1px solid #666;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.note-entry-edit textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.note-entry-edit input:focus,
+.note-entry-edit textarea:focus {
+  outline: none;
+  border-color: #17a2b8;
+  background: #2c2c2c;
+}
+
+/* Action Buttons */
+.note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.note-edit-btn, .note-save-btn, .note-cancel-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: bold;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+}
+
+/* Temporarily hide edit and add buttons during testing */
+.note-edit-btn,
+#addNoteBtn {
+  display: none !important;
+}
+
+/* Hide old field-by-field styles */
+.note-entry-field,
+.notes-table {
+    display: none;
+}
+
+.notes-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  background: #333;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.notes-table th,
+.notes-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border: 1px solid #555;
+  font-size: 13px;
+}
+
+.notes-table th {
+  background: #444;
+  font-weight: bold;
+  color: #fff;
+}
+
+.notes-table .day-header {
+  background: #FFD700;
+  color: #000;
+}
+
+.notes-table .day-header th {
+  background: #FFD700;
+  color: #000;
+  font-weight: bold;
+  border: none;
+  padding: 12px;
+}
+
+.notes-table .column-header th {
+  background: #555;
+  font-size: 12px;
+}
+
+.notes-table tbody tr {
+  background: #2a2a2a;
+}
+
+.notes-table tbody tr:hover {
+  background: #383838;
+}
+
+.notes-table input[type="text"],
+.notes-table input[type="time"],
+.notes-table textarea {
+  width: 100%;
+  background: #222;
+  color: #eee;
+  border: 1px solid #666;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.notes-table textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.notes-table input[type="text"]:focus,
+.notes-table textarea:focus {
+  outline: none;
+  border-color: #17a2b8;
+  background: #2c2c2c;
+}
+
+.add-note-btn {
+  background: #28a745;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.add-note-btn:hover {
+  background: #218838;
 }

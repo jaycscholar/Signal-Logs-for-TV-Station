@@ -1,1 +1,3 @@
 robocopy "C:\Users\Ricado\Documents\JAYs\LogsMC\Signal-Logs-for-TV-Station" "C:\Users\Ricado\Documents\JAYs\LogsMC\nginx-1.28.2\html" index.html javascript.js style.css /R:1 /W:1 /NFL /NDL
+robocopy "C:\Users\Ricado\Documents\JAYs\LogsMC\Signal-Logs-for-TV-Station\assets" "C:\Users\Ricado\Documents\JAYs\LogsMC\nginx-1.28.2\html\assets" /E /NFL /NDL
+robocopy "C:\Users\Ricado\Documents\JAYs\LogsMC\Signal-Logs-for-TV-Station\faviconStuff" "C:\Users\Ricado\Documents\JAYs\LogsMC\nginx-1.28.2\html\faviconStuff" /E /NFL /NDL
